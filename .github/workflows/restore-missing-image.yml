@@ -1,0 +1,26 @@
+name: Restore missing editorial image
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore-missing-image.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the Norman photo from olssonss.com if missing
+        run: |
+          set -euo pipefail
+          f=public/images/editorial/norman-soluna-roller-shades-kitchen-24.webp
+          if [ -f "$f" ]; then echo 'Already present.'; exit 0; fi
+          curl -fsSL https://www.olssonss.com/images/norman/norman-soluna-roller-shades-kitchen-24.webp -o "$f"
+          head -c 12 "$f" | grep -q WEBP || { echo 'Not a WebP file'; rm -f "$f"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$f"
+          git commit -m 'Restore missing editorial image (norman-soluna-roller-shades-kitchen-24.webp)'
+          git push origin HEAD:main
